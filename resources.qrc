@@ -1,0 +1,11 @@
+<RCC>
+    <qresource prefix="/">
+        <file>resources/shaders/FFTHorizontal.comp.glsl</file>
+        <file>resources/shaders/FFTHt.comp.glsl</file>
+        <file>resources/shaders/FFTNormalGradientFolding.comp.glsl</file>
+        <file>resources/shaders/FFTVertical.comp.glsl</file>
+        <file>resources/shaders/OceanSurface.frag.glsl</file>
+        <file>resources/shaders/OceanSurfaceWorldGrid.vert.glsl</file>
+        <file>resources/textures/foam_highres.bmp</file>
+    </qresource>
+</RCC>
