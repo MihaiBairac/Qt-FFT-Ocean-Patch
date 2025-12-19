@@ -9,7 +9,7 @@
 #include <QScopedPointer>
 #include <QThread>
 #include <QTimer>
-#include <atomic>
+
 
 struct Config;
 class QOffscreenSurface;
@@ -37,6 +37,9 @@ public:
     QOpenGLContext *pGLContext = nullptr;
 
     Q_SIGNAL void requestUpdate();
+
+    void SetDebugWireframeMode(bool Val);
+    void ToggleBoatVisible(bool Val);
 
 protected:
     void run() override;

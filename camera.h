@@ -65,8 +65,13 @@ public:
 
 	void UpdateViewMatrix(void);
 	void UpdatePerspectiveProjectionMatrix(int i_Fovy, float i_Aspect, float i_ZNear, float i_ZFar);
+    void UpdateOrtographicProjectionMatrix(float i_Left, float i_Right, float i_Bottom, float i_Top, float i_ZNear, float i_ZFar);
 	void UpdateOrientationWithMouse(float i_Dx, float i_Dy);
 	void UpdatePositionWithKeyboard(float i_Value, Camera::CAMERA_DIRECTIONS i_Dir);
+
+    void SetFrontViewOnly(bool i_Value) { m_FrontViewOnly = i_Value; }
+    void SetTopViewOnly(bool i_Value) { m_TopViewOnly = i_Value; }
+    void SetLeftViewOnly(bool i_Value) { m_LeftViewOnly = i_Value; }
 
 	//// Getters ////
     const QVector3D& GetPosition(void) const;
@@ -93,6 +98,11 @@ public:
 
     void SetProjectionMatrix(const QMatrix4x4& i_ProjectionMatrix);
 
+    bool IsPerspectiveView() const { return ! (m_FrontViewOnly || m_TopViewOnly || m_LeftViewOnly); }
+    bool IsFrontViewOnly() const { return m_FrontViewOnly; }
+    bool IsTopViewOnly() const { return m_TopViewOnly; }
+    bool IsLeftViewOnly() const { return m_LeftViewOnly; }
+
 private:
 	//// Variables ////
     QString m_Name;
@@ -118,6 +128,10 @@ private:
 	int m_FOVy, m_InitialFOVy;
 	float m_ZNear;
 	float m_ZFar;
+
+    bool m_FrontViewOnly = false;
+    bool m_TopViewOnly = false;
+    bool m_LeftViewOnly = false;
 };
 
 #endif /* CAMERA_H */

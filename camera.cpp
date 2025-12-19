@@ -7,7 +7,7 @@
 Camera::Camera ( void )
     : m_Position(QVector3D(0.0f, 0.0f, 0.0f)), m_Forward(QVector3D(0.0f, 0.0f, -1.0f)),
       m_Right(QVector3D(+1.0f, 0.0f, 0.0f)), m_Up(QVector3D(0.0f, +1.0f, 0.0f)),
-      m_Pitch(0.0f), m_Yaw(PI/2), m_FOVy(0), m_InitialFOVy(0), m_ZNear(0.0f), m_ZFar(0.0f)
+      m_Pitch(0.0f), m_Yaw(PI), m_FOVy(0), m_InitialFOVy(0), m_ZNear(0.0f), m_ZFar(0.0f)
 {
     qDebug() << "Camera successfully created!";
 }
@@ -40,21 +40,43 @@ void Camera::UpdatePerspectiveProjectionMatrix ( int i_Fovy, float i_Aspect, flo
     m_ProjectionView = m_Projection * m_View;
 }
 
+void Camera::UpdateOrtographicProjectionMatrix (float i_Left, float i_Right, float i_Bottom, float i_Top, float i_ZNear, float i_ZFar)
+{
+    //assert(i_Left > 0);
+    // assert(i_Right > 0);
+    // assert(i_Bottom != 0);
+    // assert(i_Top > 0);
+    // assert(i_ZNear > 0);
+    // assert(i_ZFar > 0);
+
+    m_Projection.setToIdentity();
+    m_Projection.ortho(i_Left, i_Right, i_Bottom, i_Top, i_ZNear, i_ZFar);
+
+    m_ProjectionView = m_Projection * m_View;
+}
+
 void Camera::UpdateOrientationWithMouse ( float i_Dx, float i_Dy )
 {
+    const float half_pi = PI / 2;
 	//pitch & yaw angles are in RADIANS
 
 	// we compute pitch and yaw angles directly in radians, so no convertion is necessary!
 	m_Pitch += i_Dy;
 	m_Yaw += i_Dx;
 
-    const float half_pi = PI / 2;
+    // First Person Camera
 
     // limit the pitch angle
     if (m_Pitch > half_pi) m_Pitch = half_pi;
     if (m_Pitch < - half_pi) m_Pitch = - half_pi;
 
-	// we convert the polar spherical coordinates to cartesian coordinates
+    if (m_LeftViewOnly)
+    {
+        m_Yaw += PI/2;
+        m_Pitch = 0.0f;
+    }
+
+    // we convert the polar spherical coordinates to cartesian coordinates
     m_Forward.setX(cos(m_Pitch) * sin(m_Yaw));
     m_Forward.setY(sin(m_Pitch));
     m_Forward.setZ(cos(m_Pitch) * cos(m_Yaw));
@@ -64,6 +86,15 @@ void Camera::UpdateOrientationWithMouse ( float i_Dx, float i_Dy )
     m_Right.setY(0.0f);
     m_Right.setZ(cos(m_Yaw - half_pi));
     m_Right.normalize();
+
+    if (m_FrontViewOnly)
+    {
+        m_Forward = QVector3D(0.0f, 0.0f, -1.0f);
+    }
+    if (m_TopViewOnly)
+    {
+        m_Forward = QVector3D(0.0f, -1.0f, 0.0f);
+    }
 
     m_Up = QVector3D::crossProduct(m_Right, m_Forward);
 }
@@ -80,6 +111,8 @@ void Camera::UpdatePositionWithKeyboard ( float i_Value, Camera::CAMERA_DIRECTIO
 	if (i_Dir == CAMERA_DIRECTIONS::CD_DOWN) deltaMove = m_Up * -i_Value;
 
 	m_Position += deltaMove;
+
+    qDebug() << "Camera pos: " << m_Position.x() << m_Position.y() << m_Position.z();
 }
 
 const QVector3D& Camera::GetPosition ( void ) const

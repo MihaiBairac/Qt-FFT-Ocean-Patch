@@ -14,6 +14,7 @@
 class QOpenGLContext;
 class QOpenGLFunctions_4_4_Core;
 class RenderThread;
+class Camera;
 
 class MainOpenGLWindow : public QWindow
 {
@@ -50,5 +51,8 @@ private:
     bool m_IsShuttingDown = false;
 
     QSharedPointer<Config> m_pConfig;
+
+    bool m_IsDebugWireframeMode = false;
+    bool m_IsBoatVisible = true; // boat is visible by default
 };
 #endif // MAINOPENGLWINDOW_H

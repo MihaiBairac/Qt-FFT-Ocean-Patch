@@ -25,7 +25,7 @@ private:
 
     void resizeEvent(QResizeEvent *pEvent) override;
 
-    MainOpenGLWindow* m_pGLWindow = nullptr;;
+    MainOpenGLWindow* m_pGLWindow = nullptr;
     QWidget* m_pGlWinContainer = nullptr;
 };
 

@@ -7,5 +7,12 @@
         <file>resources/shaders/OceanSurface.frag.glsl</file>
         <file>resources/shaders/OceanSurfaceWorldGrid.vert.glsl</file>
         <file>resources/textures/foam_highres.bmp</file>
+        <file>resources/fonts/Arial.png</file>
+        <file>resources/fonts/Arial.fnt</file>
+        <file>resources/shaders/Text.frag.glsl</file>
+        <file>resources/shaders/Text.vert.glsl</file>
+        <file>resources/shaders/Model.frag.glsl</file>
+        <file>resources/shaders/Model.vert.glsl</file>
+        <file>resources/models/marlow_boat.glb</file>
     </qresource>
 </RCC>

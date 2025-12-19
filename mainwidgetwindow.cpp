@@ -3,6 +3,7 @@
 #include "mainwidgetwindow.h"
 #include "mainopenglwindow.h"
 #include "config.h"
+#include <QGridLayout>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QGroupBox>
@@ -17,7 +18,6 @@ MainWidgetWindow::MainWidgetWindow(QWidget* pParent, QSharedPointer<Config> pCon
     Q_ASSERT(Success != false);
 
     QWidget* pGlWinContainer = QWidget::createWindowContainer(m_pGLWindow);
-
     QGroupBox* pConfigParamsGroup = InitConfigWidgets(pConfig);
 
     QHBoxLayout* pHBoxLayout = new QHBoxLayout(this);
@@ -25,8 +25,8 @@ MainWidgetWindow::MainWidgetWindow(QWidget* pParent, QSharedPointer<Config> pCon
 
     pHBoxLayout->addWidget(pGlWinContainer);
     pHBoxLayout->addWidget(pConfigParamsGroup);
-    pHBoxLayout->setStretch(0, 8); // first widget takes 80% of horizontal space
-    pHBoxLayout->setStretch(1, 2); // second widget takes w0% of horizontal space
+    pHBoxLayout->setStretch(0, 9); // first widget takes 80% of horizontal space
+    pHBoxLayout->setStretch(1, 1); // second widget takes w0% of horizontal space
 
     this->setLayout(pHBoxLayout);
     this->setWindowState(Qt::WindowFullScreen);

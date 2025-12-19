@@ -79,7 +79,7 @@ void RenderThread::OnMouseMove(float Dx, float Dy)
 QOpenGLFramebufferObject* RenderThread::GetPresentFbo()
 {
     if (m_Resizing.load() || m_IsShuttingDown)
-        return 0;
+        return nullptr;
 
     return m_pPresentFbo.get();
 }
@@ -142,14 +142,14 @@ void RenderThread::Render()
 
     PaintGL();
 
-    pGLContext->swapBuffers(pSurface); // finish gl frame (also calls doneCUrrent())
+    pGLContext->swapBuffers(pSurface); // finish gl frame (also calls doneCurrent())
 }
 
 void RenderThread::InitializeGL()
 {
     qDebug() << Q_FUNC_INFO << " called from thread: " << QThread::currentThreadId();
 
-    m_pGLFuncs = pGLContext->versionFunctions<QOpenGLFunctions_4_4_Core>();
+    m_pGLFuncs = new QOpenGLFunctions_4_4_Core;
     Q_ASSERT(m_pGLFuncs != nullptr);
     m_pGLFuncs->initializeOpenGLFunctions();
 
@@ -179,9 +179,12 @@ void RenderThread::ResizeGL()
 
     QOpenGLFramebufferObjectFormat FboFormat;
     FboFormat.setAttachment(QOpenGLFramebufferObject::CombinedDepthStencil);
+ //   FboFormat.setSamples(4);
 
     m_pRenderFbo.reset(new QOpenGLFramebufferObject(m_ViewSize, FboFormat));
     m_pPresentFbo.reset(new QOpenGLFramebufferObject(m_ViewSize, FboFormat));
+
+    m_pGLFuncs->glViewport(0, 0, m_ViewSize.width(), m_ViewSize.height());
 
     m_pRenderer->Resize(m_ViewSize);
 }
@@ -194,13 +197,23 @@ void RenderThread::PaintGL()
     m_pRenderFbo->bind();
     m_pGLFuncs->glViewport(0, 0, m_ViewSize.width(), m_ViewSize.height());
 
-    m_pRenderer->Render();
+    m_pRenderer->Render(m_pRenderFbo.get());
 
     // We need to flush the contents to the FBO before posting
     // the texture to the other thread, otherwise, we might
     // get unexpected results.
-    // m_pGLFuncs->glFlush();
+    m_pGLFuncs->glFinish();
     m_pRenderFbo->bindDefault();
 
     qSwap(m_pRenderFbo, m_pPresentFbo); // swap fbos
+}
+
+void RenderThread::SetDebugWireframeMode(bool Val)
+{
+    m_pRenderer->SetDebugWireframeMode(Val);
+}
+
+void RenderThread::ToggleBoatVisible(bool Val)
+{
+    m_pRenderer->ToggleBoatVisible(Val);
 }

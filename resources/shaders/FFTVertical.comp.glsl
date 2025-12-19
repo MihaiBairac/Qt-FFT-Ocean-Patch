@@ -7,7 +7,7 @@ License: GNU LESSER GENERAL PUBLIC LICENSE
 
 #version 440
 
-#define FFT_SIZE 256
+#define FFT_SIZE 512 //256
 
 layout (binding = 0, rgba16f) uniform image2DArray u_imageFFTIn; 
 layout (binding = 1, rgba16f) uniform image2DArray u_imageFFTOut;

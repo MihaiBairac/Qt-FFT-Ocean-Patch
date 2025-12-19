@@ -78,8 +78,8 @@ out vec4 fragColor;
 
 vec3 computeNormal()
 {
-	//vec2 gradientSlopes = texture(u_FFTOceanPatchData.NormalGradientFoldingMap, v_UV).xy;
-	//vec3 normalDir = normalize(vec3(gradientSlopes.x, 1.0f, gradientSlopes.y));
+	//vec2 GradientSlopes = texture(u_FFTOceanPatchData.NormalGradientFoldingMap, v_UV).xy;
+	//vec3 NormalDir = normalize(vec3(GradientSlopes.x, 1.0f, GradientSlopes.y));
 
 	vec2 FftSlopes = texture(u_FFTOceanPatchData.FFTWaveDataMap, vec3(v_UV, 1)).xy;
 	vec3 NormalDir = normalize(vec3(FftSlopes.x, 1.0f, FftSlopes.y));
@@ -133,11 +133,11 @@ vec3 computeSubSurfaceScatteringEffect(vec3 NormalDir, vec3 LightDir, vec3 ViewD
 		// the scattered light is best seen if observing direction is normal to slope surface
 		max(0.0f, dot(ViewDir, NormalDir));
 
-		// water crests gather more light than lobes, so more light is scattered under the crests
-	//	ScatterFactor += max(0.0f, v_WorldDispPos.y * u_WavesSSSData.WaveHeightScale);// *
 
+		// water crests gather more light than lobes, so more light is scattered under the crests
+		//ScatterFactor += max(0.0f, v_WorldDispPos.y *u_WavesSSSData.WaveHeightScale) *
 		// the scattered light is best seen if observing direction is normal to slope surface
-	//	max(0.0f, dot(viewDir, NormalDir));
+		//max(0.0f, dot(ViewDir, NormalDir));
 
 		ScatterComponent = clamp(ScatterFactor, 0.0f, u_WavesSSSData.MaxAllowedValue) * u_WavesSSSData.Color * u_WaterColor;
 	}
@@ -149,23 +149,23 @@ vec3 computeReflectedSunRadiance (vec3 LightDir, vec3 ViewDir, vec3 NormalDir)
 {
 	vec3 ReflSunComponent = vec3(0.0f);
 
-	if (LightDir.y > 0.0f && u_CameraPosition.y > 0.0f)
-	{
-		// phong specular - looks unrealistic
-		//float cosSpec = max(dot(refl, LightDir), 0.0f);
-		//float sunSpot = pow(cosSpec, u_SunData.Shininess) * u_SunData.Strength;
+	// phong specular - looks unrealistic
+	//vec3 Refl = reflect(ViewDir, NormalDir);
+	//float CosSpec = max(dot(Refl, -LightDir), 0.0f);
 
-		// blinn-phong specular - looks much better
-		vec3 HalfwayDir = normalize(LightDir + ViewDir);
-		float CosSpec = max(dot(NormalDir, HalfwayDir), 0.0f);
-		float SunSpot = pow(CosSpec, u_SunData.Shininess) * u_SunData.Strength;
+	// blinn-phong specular - looks much better
+	vec3 HalfwayDir = normalize(LightDir + ViewDir);
+	float CosSpec = max(dot(NormalDir, HalfwayDir), 0.0f);
 
-		float X = LightDir.y;
-		float Y = max(1.0f - 0.07f / X, 0.0f);
-		vec3 SunColor = vec3(1.0f, Y + 0.3f, Y * Y); //mostly white to orange at the end
+	float SunSpot = pow(CosSpec, u_SunData.Shininess) * u_SunData.Strength;
 
-		ReflSunComponent += SunColor * SunSpot;
-	}
+	//float X = LightDir.y;
+	//float Y = max(1.0f - 0.07f / X, 0.0f);
+	//vec3 SunColor = vec3(1.0f, Y + 0.3f, Y * Y); //mostly white to orange at the end
+	const vec3 SunColor = vec3(1.2, 0.8, 0.6);
+
+	ReflSunComponent += SunColor * SunSpot;
+
 
 	return ReflSunComponent;
 }
@@ -184,6 +184,7 @@ vec3 hdr (vec3 L)
 void main (void)
 {
 	vec3 ViewDir = normalize(u_CameraPosition - v_WorldDispPos); // from pixel to camera
+
 	// sun is considered a directional light source
 	vec3 LightDir = normalize(u_SunData.Direction);
 	vec3 NormalDir = computeNormal();

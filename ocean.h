@@ -29,9 +29,10 @@ public:
     void Initialize(QOpenGLFunctions_4_4_Core* pGLFuncs);
     void Destroy();
 
-    void Update(const Camera& Camera, float DeltaTime);
+    void Update(float DeltaTime);
+    void Render(const Camera& Camera);
 
-    void Render();
+    void SetDebugWireframeMode(bool Val);
 
 private:
     enum class ACCESS_TYPE
@@ -51,11 +52,11 @@ private:
     enum class VERTEX_ATTRIBUTE_TYPE
     {
         VAT_POSITION = 0,
-        VAT_NORMAL,
-        VAT_TANGENT,
-        VAT_BITANGENT,
+        // VAT_NORMAL,
+        // VAT_TANGENT,
+        // VAT_BITANGENT,
         VAT_UV,
-        VAT_COLOR,
+        // VAT_COLOR,
         VAT_COUNT
     };
 
@@ -90,6 +91,8 @@ private:
     int m_CameraPosUniformLoc = -1;
 
     unsigned int m_WaveFoamTexId = 0;
+
+    bool m_IsDebugWireframeMode = false;
 };
 
 #endif // OCEAN_H

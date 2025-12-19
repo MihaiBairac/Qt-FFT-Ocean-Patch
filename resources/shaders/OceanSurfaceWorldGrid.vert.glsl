@@ -6,9 +6,6 @@
 
 // Matrices
 uniform mat4 u_WorldToClipMatrix;
-
-uniform vec3 u_CameraPosition;
-
 uniform float u_CrrTime;
 
 // FFT Ocean Patch data
@@ -42,6 +39,5 @@ void main (void)
 	v_UV = UV;
 	v_WorldDispPos = WorldPos + FftDisp;
 
-	gl_PointSize = 1.0f;
 	gl_Position = u_WorldToClipMatrix * vec4(v_WorldDispPos, 1.0f);
 }

@@ -6,7 +6,6 @@
 #include <QWindow>
 #include <QOpenGLFunctions_4_4_Core>
 #include <QOpenGLShaderProgram>
-#include <QOpenGLTexture>
 #include <math.h>
 
 static const short kFFTLayerCount = 3;
@@ -97,18 +96,18 @@ void OceanTile2DIFFT::InitShaders()
     bool Success = ComputeShader.compileSourceFile(":/resources/shaders/FFTHt.comp.glsl");
     if (! Success)
     {
-        qDebug() << "Compute Ht fft shader failed to compile!";
+        qDebug() << Q_FUNC_INFO << "Compute Ht fft shader failed to compile!";
     }
     m_pFFTHtProgram.reset(new QOpenGLShaderProgram());
     Success = m_pFFTHtProgram->addShader(&ComputeShader);
     if (! Success)
     {
-        qDebug() << "Compute Ht fft program failed to add shader!";
+        qDebug() << Q_FUNC_INFO << "Compute Ht fft program failed to add shader!";
     }
     Success = m_pFFTHtProgram->link();
     if (! Success)
     {
-        qDebug() << "Compute Ht fft rogram failed to link!";
+        qDebug() << Q_FUNC_INFO << "Compute Ht fft rogram failed to link!";
     }
 
     m_pFFTHtProgram->bind();
@@ -130,18 +129,18 @@ void OceanTile2DIFFT::InitShaders()
     Success = ComputeShader.compileSourceFile(":/resources/shaders/FFTHorizontal.comp.glsl");
     if (! Success)
     {
-        qDebug() << "Compute horizontal fft shader failed to compile!";
+        qDebug() << Q_FUNC_INFO << "Compute horizontal fft shader failed to compile!";
     }
     m_pHorizontalProgram.reset(new QOpenGLShaderProgram());
     Success = m_pHorizontalProgram->addShader(&ComputeShader);
     if (! Success)
     {
-        qDebug() << "Compute horizontal fft program failed to add shader!";
+        qDebug() << Q_FUNC_INFO << "Compute horizontal fft program failed to add shader!";
     }
     Success = m_pHorizontalProgram->link();
     if (! Success)
     {
-        qDebug() << "Compute horizontal fft program failed to link!";
+        qDebug() << Q_FUNC_INFO << "Compute horizontal fft program failed to link!";
     }
 
     m_pHorizontalProgram->bind();
@@ -155,18 +154,18 @@ void OceanTile2DIFFT::InitShaders()
     Success = ComputeShader.compileSourceFile(":/resources/shaders/FFTVertical.comp.glsl");
     if (! Success)
     {
-        qDebug() << "Compute vertical fft shader failed to compile!";
+        qDebug() << Q_FUNC_INFO << "Compute vertical fft shader failed to compile!";
     }
     m_pVerticalProgram.reset(new QOpenGLShaderProgram());
     Success = m_pVerticalProgram->addShader(&ComputeShader);
     if (! Success)
     {
-        qDebug() << "Compute vertical fft program failed to add shader!";
+        qDebug() << Q_FUNC_INFO << "Compute vertical fft program failed to add shader!";
     }
     Success = m_pVerticalProgram->link();
     if (! Success)
     {
-        qDebug() << "Compute vertical fft rogram failed to link!";
+        qDebug() << Q_FUNC_INFO << "Compute vertical fft rogram failed to link!";
     }
 
     m_pVerticalProgram->bind();
@@ -182,18 +181,18 @@ void OceanTile2DIFFT::InitShaders()
     Success = ComputeShader.compileSourceFile(":/resources/shaders/FFTNormalGradientFolding.comp.glsl");
     if (! Success)
     {
-        qDebug() << "Compute Ht fft shader failed to compile!";
+        qDebug() << Q_FUNC_INFO << "Compute Ht fft shader failed to compile!";
     }
     m_pFFTNormalGradientFoldingProgram.reset(new QOpenGLShaderProgram());
     Success = m_pFFTNormalGradientFoldingProgram->addShader(&ComputeShader);
     if (! Success)
     {
-        qDebug() << "Compute Ht fft program failed to add shader!";
+        qDebug() << Q_FUNC_INFO << "Compute Ht fft program failed to add shader!";
     }
     Success = m_pFFTNormalGradientFoldingProgram->link();
     if (! Success)
     {
-        qDebug() << "Compute Ht fft rogram failed to link!";
+        qDebug() << Q_FUNC_INFO << "Compute Ht fft rogram failed to link!";
     }
 
     m_pFFTNormalGradientFoldingProgram->bind();

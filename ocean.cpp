@@ -63,6 +63,7 @@ void Ocean::SetupGrid()
     unsigned short GridHeight = m_pConfig->Scene.Ocean.Grid.Height;
 
     uint GridLength = m_pConfig->Scene.Ocean.Grid.Length;
+    //float fftSize = m_pConfig->Scene.Ocean.FFTPatch.FFTSize;
 
     /// world space grid
     QVector<VertexData> GridVertexData;
@@ -82,8 +83,10 @@ void Ocean::SetupGrid()
             Index = I * GridWidth + J;
 
             GridVertexData[Index].position.setX(U * GridLength);
-            GridVertexData[Index].position.setY(0.0f);
             GridVertexData[Index].position.setZ(V * GridLength);
+            //GridVertexData[Index].position.setX((J - fftSize / 2.0f) * GridWidth / fftSize);
+            //GridVertexData[Index].position.setZ((I - fftSize / 2.0f) * GridHeight / fftSize);
+            GridVertexData[Index].position.setY(0.0f);
             GridVertexData[Index].uv.setX(U);
             GridVertexData[Index].uv.setY(V);
 
@@ -127,12 +130,14 @@ void Ocean::SetupGrid()
         }
     }
 
+
+
     ///////////////////////////////////
     m_pGridVertexBuffer.reset(new QOpenGLBuffer(QOpenGLBuffer::VertexBuffer));
     bool Success = m_pGridVertexBuffer->create();
     if (! Success)
     {
-        qDebug() << "Failed to create buffer!";
+        qDebug() << Q_FUNC_INFO << "Failed to create buffer!";
     }
     m_pGridVertexBuffer->setUsagePattern(QOpenGLBuffer::StaticDraw);
 
@@ -144,7 +149,7 @@ void Ocean::SetupGrid()
     Success = m_pGridIndexBuffer->create();
     if (! Success)
     {
-        qDebug() << "Failed to create buffer!";
+        qDebug() << Q_FUNC_INFO << "Failed to create buffer!";
     }
     m_pGridIndexBuffer->setUsagePattern(QOpenGLBuffer::StaticDraw);
 
@@ -162,28 +167,28 @@ void Ocean::SetupOceanSurface()
     bool Success = vertexShader.compileSourceFile(":/resources/shaders/OceanSurfaceWorldGrid.vert.glsl");
     if (! Success)
     {
-        qDebug() << "Failed to compile vertex shader!";
+        qDebug() << Q_FUNC_INFO << "Failed to compile vertex shader!";
     }
     QOpenGLShader fragmentShader(QOpenGLShader::Fragment);
     Success = fragmentShader.compileSourceFile(":/resources/shaders/OceanSurface.frag.glsl");
     if (! Success)
     {
-        qDebug() << "Failed to compile fragment shader!";
+        qDebug() << Q_FUNC_INFO << "Failed to compile fragment shader!";
     }
     Success = m_pOceanSurfaceProgram->addShader(&vertexShader);
     if (! Success)
     {
-        qDebug() << "Failed to add shader!";
+        qDebug() << Q_FUNC_INFO << "Failed to add shader!";
     }
     Success = m_pOceanSurfaceProgram->addShader(&fragmentShader);
     if (! Success)
     {
-        qDebug() << "Failed to add shader!";
+        qDebug() << Q_FUNC_INFO << "Failed to add shader!";
     }
     Success = m_pOceanSurfaceProgram->link();
     if (! Success)
     {
-        qDebug() << "Failed to link!";
+        qDebug() << Q_FUNC_INFO << "Failed to link!";
     }
 
 
@@ -333,31 +338,35 @@ void Ocean::SetupOceanSurface()
     m_pGLFuncs->glGenerateMipmap(GL_TEXTURE_2D);
 }
 
-
-void Ocean::Update(const Camera& Camera, float DeltaTime)
+void Ocean::Update(float DeltaTime)
 {
     m_pOceanTile->EvaluateWaves(DeltaTime);
 
     m_pOceanSurfaceProgram->bind();
-
     m_pOceanSurfaceProgram->setUniformValue(m_CrrTimeUniformLoc, DeltaTime);
-    m_pOceanSurfaceProgram->setUniformValue(m_WorldToClipMatrixUniformLoc, Camera.GetProjectionViewMatrix());
-    m_pOceanSurfaceProgram->setUniformValue(m_CameraPosUniformLoc, Camera.GetPosition());
-
     m_pOceanSurfaceProgram->release();
 }
 
 
-void Ocean::Render()
+void Ocean::Render(const Camera& Camera)
 {
     m_pGLFuncs->glActiveTexture(GL_TEXTURE0 + kWaveFoamTexUnit);
     m_pGLFuncs->glBindTexture(GL_TEXTURE_2D, m_WaveFoamTexId);
 
     m_pOceanSurfaceProgram->bind();
+
+    m_pOceanSurfaceProgram->setUniformValue(m_WorldToClipMatrixUniformLoc, Camera.GetProjectionViewMatrix());
+    m_pOceanSurfaceProgram->setUniformValue(m_CameraPosUniformLoc, Camera.GetPosition());
+
     m_pGridVAO->bind();
 
-    m_pGLFuncs->glDrawElements(GL_TRIANGLE_STRIP, m_GridIndexCount, GL_UNSIGNED_INT, nullptr); // grid defined as triangle strip
+    m_pGLFuncs->glDrawElements(m_IsDebugWireframeMode ? GL_LINE_STRIP : GL_TRIANGLE_STRIP, m_GridIndexCount, GL_UNSIGNED_INT, nullptr); // grid defined as triangle strip
 
     m_pGridVAO->release();
     m_pOceanSurfaceProgram->release();
+}
+
+void Ocean::SetDebugWireframeMode(bool Val)
+{
+    m_IsDebugWireframeMode = Val;
 }

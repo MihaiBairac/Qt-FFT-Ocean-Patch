@@ -63,7 +63,10 @@ void MainOpenGLWindow::InitGLContext()
         {
             Format.setProfile(QSurfaceFormat::CoreProfile);
         }
-        //Format.setProfile(QSurfaceFormat::CompatibilityProfile);
+        else
+        {
+            Format.setProfile(QSurfaceFormat::CompatibilityProfile);
+        }
 
         if (m_pConfig->Rendering.OpenGLContext.IsDebugContext)
         {
@@ -171,9 +174,10 @@ void MainOpenGLWindow::Present()
     m_pGLContext->functions()->glClearColor(ClearColour[0], ClearColour[1], ClearColour[2], ClearColour[3]);
     m_pGLContext->functions()->glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    QOpenGLFramebufferObject::blitFramebuffer(0, m_pRenderThread->GetPresentFbo());
+    if (m_pRenderThread->GetPresentFbo())
+        QOpenGLFramebufferObject::blitFramebuffer(0, m_pRenderThread->GetPresentFbo());
 
-    m_pGLContext->swapBuffers(this); // finish gl frame (also calls doneCUrrent())
+    m_pGLContext->swapBuffers(this); // finish gl frame (also calls doneCurrent())
 }
 
 
@@ -184,6 +188,15 @@ void MainOpenGLWindow::keyReleaseEvent(QKeyEvent *pEvent)
     Camera::CAMERA_DIRECTIONS CameraDir = Camera::CAMERA_DIRECTIONS::CD_COUNT;
     switch (pEvent->key())
     {
+    case Qt::Key_1:
+        m_IsDebugWireframeMode = ! m_IsDebugWireframeMode;
+        m_pRenderThread->SetDebugWireframeMode(m_IsDebugWireframeMode);
+        break;
+    case Qt::Key_2:
+        m_IsBoatVisible = ! m_IsBoatVisible;
+        m_pRenderThread->ToggleBoatVisible(m_IsBoatVisible);
+        break;
+
     case Qt::Key_W:
         CameraDir = Camera::CAMERA_DIRECTIONS::CD_FORWARD;
         break;

@@ -13,13 +13,13 @@ Config::Config()
 
 void Config::Initialize()
 {
-    App.Name = "Qt FFT Ocean Patch - RenderThread";
+    App.Name = "Qt Native GL - FFT Ocean Tile - RenderThread";
     App.Version = "1.0";
 
     Window.size.setWidth(1920);
     Window.size.setHeight(1080);
 
-    Simulation.TimeSpeed = 3.0f;
+    Simulation.TimeSpeed = 5.0f;
 
     Input.KeySpeed = 25.0f;
     Input.MouseSpeed = 0.001f;
@@ -30,28 +30,28 @@ void Config::Initialize()
     Rendering.OpenGLContext.IsDebugContext = true;
     Rendering.OpenGLContext.IsVSyncON = false;
 
-    Rendering.FrameBuffer.ClearColour = QVector4D(0.5, 0.5, 0.5, 1.0);
+    Rendering.FrameBuffer.ClearColour = QVector4D(0.5f, 0.5f, 0.5f, 1.0f);
 
     HDR.Exposure = 2.0f;
 
-    Scene.Camera.InitialPosition = QVector3D(-176.0f, 100.5f, 165.0f);
+    Scene.Camera.InitialPosition = QVector3D(250.0, 150.0, 750.0);//213.581, 132.064, 709.859);//-195.058, 81.2343, 311.478);//250.0f, 100.5f, 165.0f);
     Scene.Camera.InitialPitch = 0.0f;
     Scene.Camera.InitialYaw = PI;
     Scene.Camera.InitialFieldOfView = 45.0;
     Scene.Camera.InitialZNear = 0.1f;
-    Scene.Camera.InitialZFar = 1000.0f;
+    Scene.Camera.InitialZFar = 10000.0f;
 
     Scene.Sun.InitialTheta = 117.5f;
     Scene.Sun.InitialPhi = 66.5f;
-    Scene.Sun.Shininess = 300.0f;
-    Scene.Sun.Strength = 10.0f;
+    Scene.Sun.Shininess = 700.0f;//300.0f;
+    Scene.Sun.Strength = 5.0f;//10.0f;
 
-    Scene.Ocean.Grid.Width = 256;
-    Scene.Ocean.Grid.Height = 256;
-    Scene.Ocean.Grid.Length = 256;
+    Scene.Ocean.Grid.Width = 512;//256;
+    Scene.Ocean.Grid.Height = 512;//256;
+    Scene.Ocean.Grid.Length = 512;//256;
 
-    Scene.Ocean.FFTPatch.FFTSize = 256;
-    Scene.Ocean.FFTPatch.PatchSize = 384;
+    Scene.Ocean.FFTPatch.FFTSize = 512;//256;
+    Scene.Ocean.FFTPatch.PatchSize = 512;//384;
     Scene.Ocean.FFTPatch.TileScale = 1.0f;
     Scene.Ocean.FFTPatch.Wave.Ampltitude = 1.0f;
     Scene.Ocean.FFTPatch.Wave.ChoppyScale = 1.0f;
@@ -67,10 +67,10 @@ void Config::Initialize()
     Scene.Ocean.Surface.WaterColour = QVector3D(0.17f, 0.26f, 0.31f);
     Scene.Ocean.Surface.WaterRefrColour = QVector3D(0.01f, 0.045f, 0.057f);
     Scene.Ocean.Surface.SubSurfaceScattering.Colour = QVector3D(0.05f, 0.2f, 0.25f);
-    Scene.Ocean.Surface.SubSurfaceScattering.Scale = 2.0f;
-    Scene.Ocean.Surface.SubSurfaceScattering.Power = 2.0f;
+    Scene.Ocean.Surface.SubSurfaceScattering.Scale = 2.0f; //2.0
+    Scene.Ocean.Surface.SubSurfaceScattering.Power = 4.0f; //2.0f
     Scene.Ocean.Surface.SubSurfaceScattering.WaveHeightScale = 1.0f;
-    Scene.Ocean.Surface.SubSurfaceScattering.MaxAllowedValue = 1.5f;
+    Scene.Ocean.Surface.SubSurfaceScattering.MaxAllowedValue = 15.0f;//1.5f;
 }
 
 void Config::ListConfig()
