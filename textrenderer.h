@@ -8,7 +8,7 @@
 #include <QPointF>
 #include <QVector3D>
 
-class QOpenGLFunctions_4_4_Core;
+class QOpenGLFunctions_4_5_Core;
 class QOpenGLShaderProgram;
 class QOpenGLVertexArrayObject;
 class QOpenGLBuffer;
@@ -20,7 +20,7 @@ public:
     TextRenderer();
     ~TextRenderer();
 
-    void Initialize(QOpenGLFunctions_4_4_Core* pGLFuncs);
+    void Initialize(QOpenGLFunctions_4_5_Core *pGLFuncs);
     void AddText(const QString& Text, const QPointF& PosScreen, const QVector3D& Colour);
     void ResizeView(const QRect& View);
     void Render(int Index);
@@ -88,7 +88,7 @@ private:
     };
     QVector<TextData> m_TextDataVector;
 
-    QOpenGLFunctions_4_4_Core* m_pGLFuncs = nullptr;
+    QOpenGLFunctions_4_5_Core *m_pGLFuncs = nullptr;
 
     QScopedPointer<QOpenGLShaderProgram> m_pTextProgram;
     QScopedPointer<QOpenGLBuffer> m_pTextBuffer;

@@ -5,7 +5,7 @@
 #include "camera.h"
 #include "config.h"
 #include <QWindow>
-#include <QOpenGLFunctions_4_4_Core>
+#include <QOpenGLFunctions_4_5_Core>
 #include <QVector>
 #include <QOpenGLBuffer>
 #include <QOpenGLVertexArrayObject>
@@ -14,7 +14,7 @@
 
 #define offset_of(s,m) ((size_t)&reinterpret_cast<char const volatile&>((((s*)0)->m)))
 
-static const short kWaveFoamTexUnit = 17;
+static const short kWaveFoamTexUnit = 6;
 static const short kMipMapCount = 5;
 
 
@@ -31,7 +31,7 @@ Ocean::~Ocean()
 }
 
 
-void Ocean::Initialize(QOpenGLFunctions_4_4_Core* pGLFuncs)
+void Ocean::Initialize(QOpenGLFunctions_4_5_Core *pGLFuncs)
 {
     m_pGLFuncs = pGLFuncs;
     Q_ASSERT(m_pGLFuncs != nullptr);
@@ -164,7 +164,7 @@ void Ocean::SetupOceanSurface()
 {
     m_pOceanSurfaceProgram.reset(new QOpenGLShaderProgram());
     QOpenGLShader vertexShader(QOpenGLShader::Vertex);
-    bool Success = vertexShader.compileSourceFile(":/resources/shaders/OceanSurfaceWorldGrid.vert.glsl");
+    bool Success = vertexShader.compileSourceFile(":/resources/shaders/OceanSurface.vert.glsl");
     if (! Success)
     {
         qDebug() << Q_FUNC_INFO << "Failed to compile vertex shader!";
@@ -316,7 +316,7 @@ void Ocean::SetupOceanSurface()
 
     ////////// waves foam texture
     QImage FoamImage;
-    Success = FoamImage.load(":/resources/textures/foam_highres.bmp", "BMP"); //NOTE! Wwe know this texture is in RGB format
+    Success = FoamImage.load(":/resources/textures/foam_highres.bmp", "BMP"); //NOTE! We know this texture is in RGB format
     if (! Success)
     {
         qDebug() << "Failed to load foam image!";
@@ -336,6 +336,8 @@ void Ocean::SetupOceanSurface()
     m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
     m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, kMipMapCount - 1);
     m_pGLFuncs->glGenerateMipmap(GL_TEXTURE_2D);
+
+    m_pGLFuncs->glBindTexture(GL_TEXTURE_2D, 0);
 }
 
 void Ocean::Update(float DeltaTime)
@@ -350,6 +352,9 @@ void Ocean::Update(float DeltaTime)
 
 void Ocean::Render(const Camera& Camera)
 {
+    m_pOceanTile->BindFFTWaveDataTexture();
+    m_pOceanTile->BindNormalFoldingTexture();
+
     m_pGLFuncs->glActiveTexture(GL_TEXTURE0 + kWaveFoamTexUnit);
     m_pGLFuncs->glBindTexture(GL_TEXTURE_2D, m_WaveFoamTexId);
 

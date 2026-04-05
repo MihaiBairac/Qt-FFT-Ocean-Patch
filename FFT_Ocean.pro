@@ -1,9 +1,14 @@
+TARGET = FFT_Ocean
+TEMPLATE = app
+
 QT       += core widgets opengl
 
 CONFIG += c++17
 
 SOURCES += \
     config.cpp \
+    fireParticles.cpp \
+    fireRaymarch.cpp \
     gltfmodelrenderer.cpp \
     main.cpp \
     mainwidgetwindow.cpp \
@@ -17,6 +22,8 @@ SOURCES += \
 
 HEADERS += \
     config.h \
+    fireParticles.h \
+    fireRaymarch.h \
     gltfmodelrenderer.h \
     mainwidgetwindow.h \
     mainopenglwindow.h \
@@ -32,3 +39,6 @@ INCLUDEPATH += tinygltf
 
 RESOURCES += \
     resources.qrc
+
+target.path += $$(PWD)/install
+INSTALLS += target

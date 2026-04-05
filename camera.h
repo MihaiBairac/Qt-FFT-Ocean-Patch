@@ -85,6 +85,12 @@ public:
 	int GetFOV(void) const;
 
     const QMatrix4x4& GetProjectionViewMatrix(void) const;
+    const QMatrix4x4& GetProjectionMatrix(void) const;
+    const QMatrix4x4& GetViewMatrix(void) const;
+
+    const QMatrix4x4& GetInverseViewMatrix() const;
+    const QMatrix4x4& GetInverseProjectionMatrix() const;
+    const QMatrix4x4& GetInverseProjectionViewMatrix() const;
 
 	//// Setters ////
     void SetPosition(const QVector3D& i_Position);
@@ -123,6 +129,10 @@ private:
     QMatrix4x4 m_View; // world -> camera
     QMatrix4x4 m_Projection; // camera -> clip
     QMatrix4x4 m_ProjectionView; // world -> clip
+
+    QMatrix4x4 m_InverseView; // camera -> world
+    QMatrix4x4 m_InverseProjection; // clip -> camera
+    QMatrix4x4 m_InverseProjectionView; // clip -> world
 
 	// Projection
 	int m_FOVy, m_InitialFOVy;

@@ -6,11 +6,11 @@ License: download the package and check the License.pdf file
 
 */
 
-#version 440
-layout (binding = 0, rgba16f) uniform image2DArray u_imageFFTIn; 
-layout (binding = 1, rgba16f) uniform image2D u_imageFFTOut;
-
+#version 450
 layout (local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
+
+layout (binding = 0, rgba16f) uniform image2DArray u_imageFFTIn;
+layout (binding = 1, rgba16f) uniform image2D u_imageFFTOut;
 
 uniform int u_FFTSize;
 uniform float u_ChoppyScale;

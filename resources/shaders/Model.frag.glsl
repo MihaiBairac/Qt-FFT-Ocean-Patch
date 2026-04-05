@@ -1,6 +1,6 @@
 /* Author: BAIRAC MIHAI */
 
-#version 440
+#version 450
 
 uniform vec3 u_lightDir;
 

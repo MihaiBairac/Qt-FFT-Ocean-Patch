@@ -1,11 +1,10 @@
 /* Author: BAIRAC MIHAI */
 
-#version 440
-layout (binding = 0, rgba16f) uniform image2D u_imageIn; // H0
-layout (binding = 1, rgba16f) uniform image2DArray u_imageOut; //Ht
-
+#version 450
 layout (local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
 
+layout (binding = 0, rgba16f) uniform image2D u_imageIn; // H0
+layout (binding = 1, rgba16f) uniform image2DArray u_imageOut; //Ht
 
 uniform float u_FFTSize;
 uniform float u_PatchSize;

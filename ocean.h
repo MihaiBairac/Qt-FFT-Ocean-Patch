@@ -9,7 +9,7 @@
 #include <QVector3D>
 
 
-class QOpenGLFunctions_4_4_Core;
+class QOpenGLFunctions_4_5_Core;
 class QWindow;
 
 class Camera;
@@ -26,7 +26,7 @@ public:
     Ocean(QSharedPointer<Config> pConfig);
     ~Ocean();
 
-    void Initialize(QOpenGLFunctions_4_4_Core* pGLFuncs);
+    void Initialize(QOpenGLFunctions_4_5_Core *pGLFuncs);
     void Destroy();
 
     void Update(float DeltaTime);
@@ -73,7 +73,7 @@ private:
 
     //////
     QSharedPointer<Config> m_pConfig;
-    QOpenGLFunctions_4_4_Core* m_pGLFuncs = nullptr;
+    QOpenGLFunctions_4_5_Core *m_pGLFuncs = nullptr;
 
     QScopedPointer<OceanTile2DIFFT> m_pOceanTile;
 

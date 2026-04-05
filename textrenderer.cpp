@@ -3,7 +3,7 @@
 #include <QImage>
 #include <QFile>
 #include <QTextStream>
-#include <QOpenGLFunctions_4_4_Core>
+#include <QOpenGLFunctions_4_5_Core>
 #include <QOpenGLShaderProgram>
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLBuffer>
@@ -12,7 +12,7 @@
 constexpr static const char* c_FontConfigFileName = "Arial.fnt";
 constexpr static const char* c_ResourceFontPath = ":/resources/fonts/";
 
-constexpr static const int kGlyphAtlasTexUnitId = 0;
+constexpr static const int kGlyphAtlasTexUnitId = 10;
 
 #define BUFFER_OFFSET(i) ((char *)NULL + (i))
 
@@ -24,7 +24,7 @@ TextRenderer::~TextRenderer()
     Destroy();
 }
 
-void TextRenderer::Initialize(QOpenGLFunctions_4_4_Core* pGLFuncs)
+void TextRenderer::Initialize(QOpenGLFunctions_4_5_Core *pGLFuncs)
 {
     m_pGLFuncs = pGLFuncs;
     Q_ASSERT(m_pGLFuncs != nullptr);
@@ -476,7 +476,7 @@ void TextRenderer::InitGlyphAtlasTexture()
     m_pGLFuncs->glGenTextures(1, &m_GlyphAtlasTextureId);
 
     m_pGLFuncs->glActiveTexture(GL_TEXTURE0 + kGlyphAtlasTexUnitId);
-    m_pGLFuncs->glBindTexture(GL_TEXTURE_2D, kGlyphAtlasTexUnitId);
+    m_pGLFuncs->glBindTexture(GL_TEXTURE_2D, m_GlyphAtlasTextureId);
     // allocate memory and load the texture data
     m_pGLFuncs->glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, m_pGlyphAtlas->width(), m_pGlyphAtlas->height(), 0, GL_RGBA, GL_UNSIGNED_BYTE, m_pGlyphAtlas->bits()); //TODO - use GL_RED instead of GL_RGBA
     m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -543,7 +543,7 @@ void TextRenderer::Render(int Index)
 
 
     m_pGLFuncs->glActiveTexture(GL_TEXTURE0 + kGlyphAtlasTexUnitId);
-    m_pGLFuncs->glBindTexture(GL_TEXTURE_2D, kGlyphAtlasTexUnitId);
+    m_pGLFuncs->glBindTexture(GL_TEXTURE_2D, m_GlyphAtlasTextureId);
 
     m_pTextProgram->bind();
 

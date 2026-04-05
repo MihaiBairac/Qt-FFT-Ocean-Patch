@@ -14,7 +14,7 @@
 struct Config;
 class QOffscreenSurface;
 class QOpenGLContext;
-class QOpenGLFunctions_4_4_Core;
+class QOpenGLFunctions_4_5_Core;
 class QOpenGLFramebufferObject;
 class QTimer;
 class Renderer;
@@ -57,9 +57,10 @@ private:
     QSharedPointer<Config> m_pConfig;
 
     QScopedPointer<QTimer> m_pUpdateTimer;
+    float m_CrrTimeSec = 0.0f;
     float m_DeltaTimeSec = 0.0f;
 
-    QOpenGLFunctions_4_4_Core *m_pGLFuncs = nullptr;
+    QOpenGLFunctions_4_5_Core *m_pGLFuncs = nullptr;
     QScopedPointer<QOpenGLDebugLogger> m_pGLLogger;
 
     QScopedPointer<QOpenGLFramebufferObject> m_pRenderFbo;

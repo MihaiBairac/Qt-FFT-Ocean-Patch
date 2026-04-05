@@ -5,7 +5,7 @@
         <file>resources/shaders/FFTNormalGradientFolding.comp.glsl</file>
         <file>resources/shaders/FFTVertical.comp.glsl</file>
         <file>resources/shaders/OceanSurface.frag.glsl</file>
-        <file>resources/shaders/OceanSurfaceWorldGrid.vert.glsl</file>
+        <file>resources/shaders/OceanSurface.vert.glsl</file>
         <file>resources/textures/foam_highres.bmp</file>
         <file>resources/fonts/Arial.png</file>
         <file>resources/fonts/Arial.fnt</file>
@@ -14,5 +14,10 @@
         <file>resources/shaders/Model.frag.glsl</file>
         <file>resources/shaders/Model.vert.glsl</file>
         <file>resources/models/marlow_boat.glb</file>
+        <file>resources/shaders/FireParticles.comp.glsl</file>
+        <file>resources/shaders/FireParticles.frag.glsl</file>
+        <file>resources/shaders/FireParticles.vert.glsl</file>
+        <file>resources/shaders/FireRaymarch.vert.glsl</file>
+        <file>resources/shaders/FireRaymarch.frag.glsl</file>
     </qresource>
 </RCC>

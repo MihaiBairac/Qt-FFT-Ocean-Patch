@@ -4,19 +4,17 @@
 #include "mathhelper.h"
 #include "config.h"
 #include <QWindow>
-#include <QOpenGLFunctions_4_4_Core>
+#include <QOpenGLFunctions_4_5_Core>
 #include <QOpenGLShaderProgram>
 #include <math.h>
 
 static const short kFFTLayerCount = 3;
 static const short kMipMapCount = 3;
 
-static const short int kIndicesTexUnit = 10;
-static const short int kWeightsTexUnit = 11;
-static const short int kPingPongArrayTexUnit_0 = 12;
-//static const short int kPingPongArrayTexUnit_1 = 13;
-static const short int kNormalGradientFoldingTexUnit = 14;
-static const short int kFFTInitDataTexUnit = 15;
+
+static const short int kPingPongArrayTexUnit_0 = 2;
+//static const short int kPingPongArrayTexUnit_1 = 3;
+static const short int kNormalGradientFoldingTexUnit = 4;
 
 OceanTile2DIFFT::OceanTile2DIFFT(QSharedPointer<Config> pConfig)
     : m_pConfig(pConfig)
@@ -31,7 +29,7 @@ OceanTile2DIFFT::~OceanTile2DIFFT()
     Destroy();
 }
 
-void OceanTile2DIFFT::Initialize(QOpenGLFunctions_4_4_Core *pGLFuncs)
+void OceanTile2DIFFT::Initialize(QOpenGLFunctions_4_5_Core *pGLFuncs)
 {
     m_pGLFuncs = pGLFuncs;
     Q_ASSERT(m_pGLFuncs != nullptr);
@@ -69,10 +67,11 @@ void OceanTile2DIFFT::InitConfig()
     // the FFT algorithm need log(n) base 2 steps
     m_NumButterflies = static_cast<unsigned short>(log2(static_cast<float>(m_FFTSize)));
 
+    //TODO
     switch(m_FFTSize)
     {
     case 1024:
-        m_WaveAmplitudeScale = 1e-7f;
+        m_WaveAmplitudeScale = 2e-7f;
         break;
     case 512:
         m_WaveAmplitudeScale = 1e-6f;
@@ -219,6 +218,9 @@ void OceanTile2DIFFT::InitTextures()
     // Create the pingpong textures first, so that they ids don't change in case we need to create other textures !!!
     for (unsigned short i = 0; i < m_kPingPongLayerCount; ++i)
     {
+        // NOTE! This texture is sampled from in shader so we provide the parameters of the sampler:
+        // texture unit, wrapping, min, mag filters
+
         m_pGLFuncs->glGenTextures(1, &m_PingPongTexIds[i]);
 
         m_pGLFuncs->glActiveTexture(GL_TEXTURE0 + kPingPongArrayTexUnit_0 + i);
@@ -228,48 +230,48 @@ void OceanTile2DIFFT::InitTextures()
         m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_S, GL_REPEAT);
         m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_WRAP_T, GL_REPEAT);
         m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-        //glTexParameterf(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_ANISOTROPY, m_MaxAnisotropy);
-        m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_BASE_LEVEL, 0);
-        m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_LEVEL, kMipMapCount - 1);
-        m_pGLFuncs->glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
+        m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MIN_FILTER, GL_LINEAR);//_MIPMAP_LINEAR);
+    //    m_pGLFuncs->glTexParameterf(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_ANISOTROPY, 16.0);//m_MaxAnisotropy);
+    //    m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_LEVEL, kMipMapCount - 1);
+    //    m_pGLFuncs->glGenerateMipmap(GL_TEXTURE_2D_ARRAY);
     }
+    m_pGLFuncs->glBindTexture(GL_TEXTURE_2D_ARRAY, 0);
 
     // Indices
     QVector<float> Indices(m_FFTSize);
     ComputeIndicesLookupTexture(Indices);
 
+    // NOTE! This texture is NOT sampled from in shader so we provide only the default min, mag filters
+
     m_pGLFuncs->glGenTextures(1, &m_IndicesTexId);
 
-    m_pGLFuncs->glActiveTexture(GL_TEXTURE0 + kIndicesTexUnit);
     m_pGLFuncs->glBindTexture(GL_TEXTURE_1D, m_IndicesTexId);
     // allocate memory and load the texture data
     m_pGLFuncs->glTexImage1D(GL_TEXTURE_1D, 0, GL_R16F, m_FFTSize, 0, GL_RED, GL_FLOAT, &Indices[0]);
-    m_pGLFuncs->glTexParameteri(GL_TEXTURE_1D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     m_pGLFuncs->glTexParameteri(GL_TEXTURE_1D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     m_pGLFuncs->glTexParameteri(GL_TEXTURE_1D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    //glTexParameterf(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_ANISOTROPY, m_MaxAnisotropy);
-    m_pGLFuncs->glTexParameteri(GL_TEXTURE_1D, GL_TEXTURE_BASE_LEVEL, 0);
+  //  m_pGLFuncs->glTexParameterf(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_ANISOTROPY, 16.0);//m_MaxAnisotropy);
     Indices.clear();
 
+    m_pGLFuncs->glBindTexture(GL_TEXTURE_1D, 0);
 
     // Weights
     QVector<float> Weights(m_NumButterflies * m_FFTSize * 2);
     ComputeWeightsLookupTexture(Weights);
 
+    // NOTE! This texture is NOT sampled from in shader so we provide only the default min, mag filters
+
     m_pGLFuncs->glGenTextures(1, &m_WeightsTexId);
 
-    m_pGLFuncs->glActiveTexture(GL_TEXTURE0 + kWeightsTexUnit);
     m_pGLFuncs->glBindTexture(GL_TEXTURE_2D, m_WeightsTexId);
     // allocate memory and load the texture data
     m_pGLFuncs->glTexImage2D(GL_TEXTURE_2D, 0, GL_RG16F, m_FFTSize, m_NumButterflies, 0, GL_RG, GL_FLOAT, &Weights[0]);
-    m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    //glTexParameterf(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_ANISOTROPY, m_MaxAnisotropy);
-    m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
+  //  m_pGLFuncs->glTexParameterf(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_ANISOTROPY, 16.0);//m_MaxAnisotropy);
     Weights.clear();
+
+    m_pGLFuncs->glBindTexture(GL_TEXTURE_2D, 0);
 
     /////////////// FFT Init data aka H0 Omega
 
@@ -286,25 +288,27 @@ void OceanTile2DIFFT::InitTextures()
     m_FFTInitData.resize(m_FFTSize * m_FFTSize);
     InitFFTData();
 
+    // NOTE! This texture is NOT sampled from in shader so we provide only the default min, mag filters
+
     m_pGLFuncs->glGenTextures(1, &m_FFTInitDataTexId);
 
-    m_pGLFuncs->glActiveTexture(GL_TEXTURE0 + kFFTInitDataTexUnit);
     m_pGLFuncs->glBindTexture(GL_TEXTURE_2D, m_FFTInitDataTexId);
     // allocate memory and load the texture data
     m_pGLFuncs->glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, m_FFTSize, m_FFTSize, 0, GL_RGBA, GL_FLOAT, &m_FFTInitData[0]);
-    m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
     m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    //glTexParameterf(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_ANISOTROPY, m_MaxAnisotropy);
-    m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
+  //  m_pGLFuncs->glTexParameterf(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_ANISOTROPY, 16.0);//m_MaxAnisotropy);
 
+    m_pGLFuncs->glBindTexture(GL_TEXTURE_2D, 0);
 
     /////// Normal gradient folding
 
     //////////
     // the normal map also contains the folding factor, so for it to be spread also farther away from the camera position we need mipmaps!
     // 3 levels of mipmaps will suffice, because foam is needed more where fft waves are localized, and those are only near camera!
+
+    // NOTE! This texture is sampled from in shader so we provide the parameters of the sampler:
+    // texture unit, wrapping, min, mag filters
 
     m_pGLFuncs->glGenTextures(1, &m_NormalGradientFoldingTexId);
 
@@ -315,12 +319,12 @@ void OceanTile2DIFFT::InitTextures()
     m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    //glTexParameterf(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_ANISOTROPY, m_MaxAnisotropy);
-    m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_BASE_LEVEL, 0);
-    m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, kMipMapCount - 1);
-    m_pGLFuncs->glGenerateMipmap(GL_TEXTURE_2D);
+    m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);//_MIPMAP_LINEAR);
+  //  m_pGLFuncs->glTexParameterf(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_ANISOTROPY, 16.0);//m_MaxAnisotropy);
+ //   m_pGLFuncs->glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, kMipMapCount - 1);
+ //   m_pGLFuncs->glGenerateMipmap(GL_TEXTURE_2D);
 
+    m_pGLFuncs->glBindTexture(GL_TEXTURE_2D, 0);
 }
 
 void OceanTile2DIFFT::InitFFTData()
@@ -540,18 +544,17 @@ void OceanTile2DIFFT::Perform2DIFFT(void)
      /////// Horizontal pass
     m_pHorizontalProgram->bind();
 
-    m_pGLFuncs->glBindImageTexture(2, m_IndicesTexId, 0, GL_FALSE, 0, GL_READ_ONLY, GL_R16F);
-    m_pGLFuncs->glBindImageTexture(3, m_WeightsTexId, 0, GL_FALSE, 0, GL_READ_ONLY, GL_RG16F);
-
-    // input - Ht
-    m_pGLFuncs->glBindImageTexture(0, m_PingPongTexIds[0], 0, GL_TRUE, 0, GL_READ_ONLY, GL_RGBA16F);
-    m_pGLFuncs->glBindImageTexture(0, m_PingPongTexIds[0], 0, GL_TRUE, 1, GL_READ_ONLY, GL_RGBA16F);
-    m_pGLFuncs->glBindImageTexture(0, m_PingPongTexIds[0], 0, GL_TRUE, 2, GL_READ_ONLY, GL_RGBA16F);
+    // input - indices, wieghts and displacement
+    m_pGLFuncs->glBindImageTexture(0, m_IndicesTexId, 0, GL_FALSE, 0, GL_READ_ONLY, GL_R16F);
+    m_pGLFuncs->glBindImageTexture(1, m_WeightsTexId, 0, GL_FALSE, 0, GL_READ_ONLY, GL_RG16F);
+    m_pGLFuncs->glBindImageTexture(2, m_PingPongTexIds[0], 0, GL_TRUE, 0, GL_READ_ONLY, GL_RGBA16F);
+    m_pGLFuncs->glBindImageTexture(2, m_PingPongTexIds[0], 0, GL_TRUE, 1, GL_READ_ONLY, GL_RGBA16F);
+    m_pGLFuncs->glBindImageTexture(2, m_PingPongTexIds[0], 0, GL_TRUE, 2, GL_READ_ONLY, GL_RGBA16F);
 
     // output - displacement
-    m_pGLFuncs->glBindImageTexture(1, m_PingPongTexIds[1], 0, GL_TRUE, 0, GL_WRITE_ONLY, GL_RGBA16F);
-    m_pGLFuncs->glBindImageTexture(1, m_PingPongTexIds[1], 0, GL_TRUE, 1, GL_WRITE_ONLY, GL_RGBA16F);
-    m_pGLFuncs->glBindImageTexture(1, m_PingPongTexIds[1], 0, GL_TRUE, 2, GL_WRITE_ONLY, GL_RGBA16F);
+    m_pGLFuncs->glBindImageTexture(3, m_PingPongTexIds[1], 0, GL_TRUE, 0, GL_WRITE_ONLY, GL_RGBA16F);
+    m_pGLFuncs->glBindImageTexture(3, m_PingPongTexIds[1], 0, GL_TRUE, 1, GL_WRITE_ONLY, GL_RGBA16F);
+    m_pGLFuncs->glBindImageTexture(3, m_PingPongTexIds[1], 0, GL_TRUE, 2, GL_WRITE_ONLY, GL_RGBA16F);
 
     // compute
     m_pGLFuncs->glDispatchCompute(1, m_FFTSize, 1);
@@ -564,18 +567,17 @@ void OceanTile2DIFFT::Perform2DIFFT(void)
     /////// Vertical pass
     m_pVerticalProgram->bind();
 
-    m_pGLFuncs->glBindImageTexture(2, m_IndicesTexId, 0, GL_FALSE, 0, GL_READ_ONLY, GL_R16F);
-    m_pGLFuncs->glBindImageTexture(3, m_WeightsTexId, 0, GL_FALSE, 0, GL_READ_ONLY, GL_RG16F);
-
-    // input - displacement
-    m_pGLFuncs->glBindImageTexture(0, m_PingPongTexIds[1], 0, GL_TRUE, 0, GL_READ_ONLY, GL_RGBA16F);
-    m_pGLFuncs->glBindImageTexture(0, m_PingPongTexIds[1], 0, GL_TRUE, 1, GL_READ_ONLY, GL_RGBA16F);
-    m_pGLFuncs->glBindImageTexture(0, m_PingPongTexIds[1], 0, GL_TRUE, 2, GL_READ_ONLY, GL_RGBA16F);
+    // input - indices, wieghts and displacement
+    m_pGLFuncs->glBindImageTexture(0, m_IndicesTexId, 0, GL_FALSE, 0, GL_READ_ONLY, GL_R16F);
+    m_pGLFuncs->glBindImageTexture(1, m_WeightsTexId, 0, GL_FALSE, 0, GL_READ_ONLY, GL_RG16F);
+    m_pGLFuncs->glBindImageTexture(2, m_PingPongTexIds[1], 0, GL_TRUE, 0, GL_READ_ONLY, GL_RGBA16F);
+    m_pGLFuncs->glBindImageTexture(2, m_PingPongTexIds[1], 0, GL_TRUE, 1, GL_READ_ONLY, GL_RGBA16F);
+    m_pGLFuncs->glBindImageTexture(2, m_PingPongTexIds[1], 0, GL_TRUE, 2, GL_READ_ONLY, GL_RGBA16F);
 
     // output - final displacement
-    m_pGLFuncs->glBindImageTexture(1, m_PingPongTexIds[0], 0, GL_TRUE, 0, GL_WRITE_ONLY, GL_RGBA16F);
-    m_pGLFuncs->glBindImageTexture(1, m_PingPongTexIds[0], 0, GL_TRUE, 1, GL_WRITE_ONLY, GL_RGBA16F);
-    m_pGLFuncs->glBindImageTexture(1, m_PingPongTexIds[0], 0, GL_TRUE, 2, GL_WRITE_ONLY, GL_RGBA16F);
+    m_pGLFuncs->glBindImageTexture(3, m_PingPongTexIds[0], 0, GL_TRUE, 0, GL_WRITE_ONLY, GL_RGBA16F);
+    m_pGLFuncs->glBindImageTexture(3, m_PingPongTexIds[0], 0, GL_TRUE, 1, GL_WRITE_ONLY, GL_RGBA16F);
+    m_pGLFuncs->glBindImageTexture(3, m_PingPongTexIds[0], 0, GL_TRUE, 2, GL_WRITE_ONLY, GL_RGBA16F);
 
     // compute
     m_pGLFuncs->glDispatchCompute(1, m_FFTSize, 1);
@@ -619,30 +621,10 @@ void OceanTile2DIFFT::BindNormalFoldingTexture() const
 
 unsigned short OceanTile2DIFFT::GetFFTWaveDataTexUnitId(void) const
 {
-    return GetDestinationTexUnitId();
+    return kPingPongArrayTexUnit_0;
 }
 
 unsigned short OceanTile2DIFFT::GetNormalGradientFoldingTexUnitId() const
 {
     return kNormalGradientFoldingTexUnit;
-}
-
-unsigned int OceanTile2DIFFT::GetSourceTexId ( void ) const
-{
-    return m_PingPongTexIds[0];
-}
-
-unsigned short OceanTile2DIFFT::GetSourceTexUnitId ( void ) const
-{
-    return kPingPongArrayTexUnit_0;
-}
-
-unsigned int OceanTile2DIFFT::GetDestinationTexId ( void ) const
-{
-    return m_PingPongTexIds[0];
-}
-
-unsigned short OceanTile2DIFFT::GetDestinationTexUnitId ( void ) const
-{
-    return kPingPongArrayTexUnit_0;
 }

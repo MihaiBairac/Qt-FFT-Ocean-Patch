@@ -10,7 +10,7 @@ License: download the package and check the License.pdf file
 
 */
 
-#version 440
+#version 450
 uniform float u_HDRExposure;
 uniform float u_CrrTime;
 
@@ -89,7 +89,7 @@ vec3 computeNormal()
 
 float computeFresnelFactor(vec3 NormalDir, vec3 ViewDir)
 {
-	// Fresnel approximation
+	// Fresnel approximation - via the Schlick's formula for reflectance
 	const float R = (1.2f - 1.0f)/(1.2f + 1.0f);
 	float FresnelFactor = max(0.0f, min(1.0f, R + (1.0f - R) * pow(1.0f - dot(NormalDir, ViewDir), 5.0f)));
 
@@ -149,22 +149,21 @@ vec3 computeReflectedSunRadiance (vec3 LightDir, vec3 ViewDir, vec3 NormalDir)
 {
 	vec3 ReflSunComponent = vec3(0.0f);
 
-	// phong specular - looks unrealistic
-	//vec3 Refl = reflect(ViewDir, NormalDir);
-	//float CosSpec = max(dot(Refl, -LightDir), 0.0f);
+	// phong specular - looks ok
+//	vec3 Refl = reflect(- LightDir, NormalDir);
+//	float CosSpec = pow(max(dot(ViewDir, Refl), 0.0), u_SunData.Shininess);
 
-	// blinn-phong specular - looks much better
+	// blinn-phong specular - looks better
 	vec3 HalfwayDir = normalize(LightDir + ViewDir);
-	float CosSpec = max(dot(NormalDir, HalfwayDir), 0.0f);
-
-	float SunSpot = pow(CosSpec, u_SunData.Shininess) * u_SunData.Strength;
+	float CosSpec = pow(max(dot(NormalDir, HalfwayDir), 0.0), u_SunData.Shininess);
 
 	//float X = LightDir.y;
 	//float Y = max(1.0f - 0.07f / X, 0.0f);
 	//vec3 SunColor = vec3(1.0f, Y + 0.3f, Y * Y); //mostly white to orange at the end
-	const vec3 SunColor = vec3(1.2, 0.8, 0.6);
+	//const vec3 SunColor = vec3(1.2, 0.8, 0.6);
+	const vec3 SunColor = vec3(1.2, 0.8, 0.6) * 2.0;
 
-	ReflSunComponent += SunColor * SunSpot;
+	ReflSunComponent += SunColor * CosSpec;
 
 
 	return ReflSunComponent;

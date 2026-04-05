@@ -1,6 +1,6 @@
 /* Author: BAIRAC MIHAI */
 
-#version 440
+#version 450
 
 uniform sampler2D u_GlyphAtlasSampler;
 uniform vec3 u_Colour;

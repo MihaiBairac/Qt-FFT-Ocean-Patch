@@ -5,7 +5,7 @@
 #include <QVector4D>
 #include <QMatrix4x4>
 #include <QQuaternion>
-#include <QOpenGLFunctions_4_4_Core>
+#include <QOpenGLFunctions_4_5_Core>
 #include <QOpenGLShaderProgram>
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLBuffer>
@@ -850,7 +850,7 @@ GLTFModelRenderer::~GLTFModelRenderer()
     GE_FREE(m_pImpl);
 }
 
-void GLTFModelRenderer::Initialize(QSharedPointer<Config> pConfig, QOpenGLFunctions_4_4_Core* pGLFuncs, const std::string& FilePath, uint32_t LoadingFlags)
+void GLTFModelRenderer::Initialize(QSharedPointer<Config> pConfig, QOpenGLFunctions_4_5_Core *pGLFuncs, const std::string& FilePath, uint32_t LoadingFlags)
 {
     m_pConfig = pConfig;
     Q_ASSERT(m_pConfig != nullptr);

@@ -6,7 +6,7 @@
 #include <QApplication>
 #include <QOffscreenSurface>
 #include <QOpenGLFunctions>
-#include <QOpenGLFunctions_4_4_Core>
+#include <QOpenGLFunctions_4_5_Core>
 #include <QOpenGLFramebufferObject>
 #include <QTime>
 
@@ -99,11 +99,17 @@ void RenderThread::OnUpdate()
 
     //qDebug() << Q_FUNC_INFO << " called from thread: " << QThread::currentThreadId();
 
+    // NOTE!
+    // m_CrrTimeSec - crr time in seconds (counter going forward
+    // m_DeltaTimeSec - delta time between rendered frames
+
     static QTime OldTime = QTime::currentTime();
     QTime CrrTime = QTime::currentTime();
-    m_DeltaTimeSec = OldTime.msecsTo(CrrTime) / 1000.0f * m_pConfig->Simulation.TimeSpeed;
+    m_CrrTimeSec = OldTime.msecsTo(CrrTime) / 1000.0f * m_pConfig->Simulation.TimeSpeed;
 
     Render();
+
+    m_DeltaTimeSec = CrrTime.msecsTo(QTime::currentTime()) / 1000.0f * m_pConfig->Simulation.TimeSpeed;
 
     Q_EMIT requestUpdate();
 }
@@ -149,11 +155,12 @@ void RenderThread::InitializeGL()
 {
     qDebug() << Q_FUNC_INFO << " called from thread: " << QThread::currentThreadId();
 
-    m_pGLFuncs = new QOpenGLFunctions_4_4_Core;
+    m_pGLFuncs = new QOpenGLFunctions_4_5_Core;
     Q_ASSERT(m_pGLFuncs != nullptr);
-    m_pGLFuncs->initializeOpenGLFunctions();
+    bool Success = m_pGLFuncs->initializeOpenGLFunctions();
+    Q_ASSERT(Success != false);
 
-    bool Success = QObject::connect( m_pGLLogger.get(), &QOpenGLDebugLogger::messageLogged,
+    Success = QObject::connect( m_pGLLogger.get(), &QOpenGLDebugLogger::messageLogged,
                                     this, &RenderThread::OnMessageLogged,
                                     Qt::DirectConnection );
     Q_ASSERT(Success != false);
@@ -191,7 +198,7 @@ void RenderThread::ResizeGL()
 
 void RenderThread::PaintGL()
 {
-    m_pRenderer->Update(m_DeltaTimeSec);
+    m_pRenderer->Update(m_CrrTimeSec, m_DeltaTimeSec);
 
     //
     m_pRenderFbo->bind();
@@ -203,7 +210,9 @@ void RenderThread::PaintGL()
     // the texture to the other thread, otherwise, we might
     // get unexpected results.
     m_pGLFuncs->glFinish();
-    m_pRenderFbo->bindDefault();
+    m_pRenderFbo->release();
+
+    m_pRenderer->BlitFBOs(m_pRenderFbo.get());
 
     qSwap(m_pRenderFbo, m_pPresentFbo); // swap fbos
 }

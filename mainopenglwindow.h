@@ -12,7 +12,6 @@
 #include <QInputEvent>
 
 class QOpenGLContext;
-class QOpenGLFunctions_4_4_Core;
 class RenderThread;
 class Camera;
 

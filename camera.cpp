@@ -1,6 +1,6 @@
 /* Author: BAIRAC MIHAI */
 
-#include "Camera.h"
+#include "camera.h"
 #include "mathhelper.h"
 #include <math.h>
 
@@ -38,6 +38,12 @@ void Camera::UpdatePerspectiveProjectionMatrix ( int i_Fovy, float i_Aspect, flo
     m_Projection.perspective(static_cast<float>(i_Fovy), i_Aspect, i_ZNear, i_ZFar);
 
     m_ProjectionView = m_Projection * m_View;
+
+    // the view matrix is orthogonal so it's inverse is actually it's transpose
+    m_InverseView = m_View.transposed();
+    m_InverseProjection = m_Projection.inverted();
+    // projection * view matrix is NOT orthogonal
+    m_InverseProjectionView = m_ProjectionView.inverted();
 }
 
 void Camera::UpdateOrtographicProjectionMatrix (float i_Left, float i_Right, float i_Bottom, float i_Top, float i_ZNear, float i_ZFar)
@@ -53,6 +59,12 @@ void Camera::UpdateOrtographicProjectionMatrix (float i_Left, float i_Right, flo
     m_Projection.ortho(i_Left, i_Right, i_Bottom, i_Top, i_ZNear, i_ZFar);
 
     m_ProjectionView = m_Projection * m_View;
+
+    // the view matrix is orthogonal so it's inverse is actually it's transpose
+    m_InverseView = m_View.transposed();
+    m_InverseProjection = m_Projection.inverted();
+    // projection * view matrix is NOT orthogonal
+    m_InverseProjectionView = m_ProjectionView.inverted();
 }
 
 void Camera::UpdateOrientationWithMouse ( float i_Dx, float i_Dy )
@@ -112,7 +124,7 @@ void Camera::UpdatePositionWithKeyboard ( float i_Value, Camera::CAMERA_DIRECTIO
 
 	m_Position += deltaMove;
 
-    qDebug() << "Camera pos: " << m_Position.x() << m_Position.y() << m_Position.z();
+    //qDebug() << "Camera pos: " << m_Position.x() << m_Position.y() << m_Position.z();
 }
 
 const QVector3D& Camera::GetPosition ( void ) const
@@ -157,7 +169,32 @@ int Camera::GetFOV ( void ) const
 
 const QMatrix4x4& Camera::GetProjectionViewMatrix ( void ) const
 {
-	return m_ProjectionView;
+    return m_ProjectionView;
+}
+
+const QMatrix4x4& Camera::GetProjectionMatrix ( void ) const
+{
+    return m_Projection;
+}
+
+const QMatrix4x4& Camera::GetViewMatrix ( void ) const
+{
+    return m_View;
+}
+
+const QMatrix4x4& Camera::GetInverseViewMatrix() const
+{
+    return m_InverseView;
+}
+
+const QMatrix4x4& Camera::GetInverseProjectionMatrix() const
+{
+    return m_InverseProjection;
+}
+
+const QMatrix4x4& Camera::GetInverseProjectionViewMatrix() const
+{
+    return m_InverseProjectionView;
 }
 
 void Camera::SetPosition ( const QVector3D& i_Position )

@@ -9,7 +9,7 @@
 #include <QString>
 #include <QVector2D>
 
-class QOpenGLFunctions_4_4_Core;
+class QOpenGLFunctions_4_5_Core;
 class QOpenGLShaderProgram;
 struct Config;
 
@@ -22,7 +22,7 @@ public:
     OceanTile2DIFFT(QSharedPointer<Config> pConfig);
     ~OceanTile2DIFFT();
 
-    void Initialize(QOpenGLFunctions_4_4_Core* pGLFuncs);
+    void Initialize(QOpenGLFunctions_4_5_Core *pGLFuncs);
     void EvaluateWaves(float DeltaTime);
 
     void BindFFTWaveDataTexture() const;
@@ -30,13 +30,6 @@ public:
 
     unsigned short GetFFTWaveDataTexUnitId() const;
     unsigned short GetNormalGradientFoldingTexUnitId() const;
-
-    void BindDestinationTexture() const;
-
-    unsigned int GetSourceTexId() const;
-    unsigned short GetSourceTexUnitId() const;
-    unsigned int GetDestinationTexId() const;
-    unsigned short GetDestinationTexUnitId() const;
 
 private:
     void Destroy();
@@ -76,7 +69,7 @@ private:
     unsigned int m_FFTInitDataTexId = 0;
     unsigned int m_NormalGradientFoldingTexId = 0;
 
-    QOpenGLFunctions_4_4_Core *m_pGLFuncs = nullptr;
+    QOpenGLFunctions_4_5_Core *m_pGLFuncs = nullptr;
 
     QScopedPointer<QOpenGLShaderProgram> m_pHorizontalProgram, m_pVerticalProgram;
 

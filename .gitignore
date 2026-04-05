@@ -1,0 +1,6 @@
+# files to be ignored by git 
+
+# Qt files
+*.pro.user
+
+build

@@ -7,7 +7,6 @@
 #include <QOffscreenSurface>
 #include <QOpenGLContext>
 #include <QOpenGLFunctions>
-#include <QOpenGLFunctions_4_4_Core>
 #include <QOpenGLFramebufferObject>
 #include <QGridLayout>
 
@@ -83,7 +82,8 @@ void MainOpenGLWindow::InitGLContext()
 
     m_pGLContext.reset(new QOpenGLContext());
     m_pGLContext->setFormat(Format);
-    m_pGLContext->create();
+    bool Success = m_pGLContext->create();
+    Q_ASSERT(Success);
 
     QWindow::setFormat(Format);
 }

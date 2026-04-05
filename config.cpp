@@ -25,12 +25,14 @@ void Config::Initialize()
     Input.MouseSpeed = 0.001f;
 
     Rendering.OpenGLContext.MajorVersion = 4;
-    Rendering.OpenGLContext.MinorVersion = 4;
+    Rendering.OpenGLContext.MinorVersion = 5;
     Rendering.OpenGLContext.IsCoreProfile = true;
     Rendering.OpenGLContext.IsDebugContext = true;
     Rendering.OpenGLContext.IsVSyncON = false;
 
-    Rendering.FrameBuffer.ClearColour = QVector4D(0.5f, 0.5f, 0.5f, 1.0f);
+    //Rendering.FrameBuffer.ClearColour = QVector4D(0.5f, 0.5f, 0.5f, 1.0f);
+    //Rendering.FrameBuffer.ClearColour = QVector4D(0.3f, 0.3f, 0.3f, 1.0f);
+    Rendering.FrameBuffer.ClearColour = QVector4D(0.1f, 0.1f, 0.1f, 1.0f);
 
     HDR.Exposure = 2.0f;
 
@@ -43,8 +45,8 @@ void Config::Initialize()
 
     Scene.Sun.InitialTheta = 117.5f;
     Scene.Sun.InitialPhi = 66.5f;
-    Scene.Sun.Shininess = 700.0f;//300.0f;
-    Scene.Sun.Strength = 5.0f;//10.0f;
+    Scene.Sun.Shininess = 500.0f;//300.0f;
+    Scene.Sun.Strength = 2.0f;//5.0f;//10.0f; - TODO not used anymore
 
     Scene.Ocean.Grid.Width = 512;//256;
     Scene.Ocean.Grid.Height = 512;//256;
@@ -61,7 +63,7 @@ void Config::Initialize()
     Scene.Ocean.FFTPatch.Wave.SpectrumPhillips.OpposingWavesFactor = 0.01f;
     Scene.Ocean.FFTPatch.Wave.SpectrumPhillips.VerySmallWavesFactor = 0.0001f;
     Scene.Ocean.FFTPatch.Wave.DispersionFrequency.TimePeriod = 200.0f;
-    Scene.Ocean.FFTPatch.Foam.CoverageFactor = 1.5f;
+    Scene.Ocean.FFTPatch.Foam.CoverageFactor = 1.0f;//1.5f;
     Scene.Ocean.FFTPatch.Foam.ScaleFactor = 1.0f;
 
     Scene.Ocean.Surface.WaterColour = QVector3D(0.17f, 0.26f, 0.31f);

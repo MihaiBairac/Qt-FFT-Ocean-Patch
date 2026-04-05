@@ -6,7 +6,7 @@
 #include <QScopedPointer>
 #include <QSharedPointer>
 
-class QOpenGLFunctions_4_4_Core;
+class QOpenGLFunctions_4_5_Core;
 class QOpenGLShaderProgram;
 class QOpenGLVertexArrayObject;
 class QOpenGLBuffer;
@@ -30,7 +30,7 @@ public:
     GLTFModelRenderer();
     virtual ~GLTFModelRenderer();
 
-    void Initialize(QSharedPointer<Config> pConfig, QOpenGLFunctions_4_4_Core* pGLFuncs, const std::string& FilePath, uint32_t LoadingFlags = GLTFModelRenderer::LoadingFlags::GE_LF_DEFAULT);
+    void Initialize(QSharedPointer<Config> pConfig, QOpenGLFunctions_4_5_Core *pGLFuncs, const std::string& FilePath, uint32_t LoadingFlags = GLTFModelRenderer::LoadingFlags::GE_LF_DEFAULT);
     void Draw(const Camera& Camera);
 
     void SetDebugWireframeMode(bool Val);
@@ -45,7 +45,7 @@ private:
     Impl* m_pImpl = nullptr;
 
     QSharedPointer<Config> m_pConfig;
-    QOpenGLFunctions_4_4_Core* m_pGLFuncs = nullptr;
+    QOpenGLFunctions_4_5_Core *m_pGLFuncs = nullptr;
 
     QScopedPointer<QOpenGLShaderProgram> m_pModelProgram;
     QScopedPointer<QOpenGLBuffer> m_pModelVertexBuffer, m_pModelIndexBuffer;

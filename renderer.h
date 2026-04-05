@@ -8,15 +8,17 @@
 #include <QSharedPointer>
 #include <QScopedPointer>
 
-#define USE_4_CAMERAS
+//#define USE_4_CAMERAS
 
 
 struct Config;
-class QOpenGLFunctions_4_4_Core;
+class QOpenGLFunctions_4_5_Core;
 class QOpenGLFramebufferObject;
 class Ocean;
 class TextRenderer;
 class GLTFModelRenderer;
+class FireParticles;
+class FireRaymarch;
 
 class Renderer
 {
@@ -24,10 +26,12 @@ public:
     Renderer(QSharedPointer<Config> pConfig);
     ~Renderer();
 
-    void Initialize(QOpenGLFunctions_4_4_Core *pGLFuncs);
+    void Initialize(QOpenGLFunctions_4_5_Core *pGLFuncs);
     void Resize(const QSize& Size);
-    void Update(float DeltaTimeSec);
+    void Update(float CrrTimeSec, float DeltaTimeSec);
     void Render(QOpenGLFramebufferObject* pRenderFBO);
+
+    void BlitFBOs(QOpenGLFramebufferObject *pRenderFBO);
 
     void OnKeyRelease(float Val, Camera::CAMERA_DIRECTIONS CameraDir);
     void OnMouseMove(float Dx, float Dy);
@@ -38,7 +42,7 @@ public:
 
 private:
     QSharedPointer<Config> m_pConfig;
-    QOpenGLFunctions_4_4_Core *m_pGLFuncs = nullptr;
+    QOpenGLFunctions_4_5_Core *m_pGLFuncs = nullptr;
 
     QScopedPointer<Camera> m_pCamera;
     QSize m_ViewSize;
@@ -60,6 +64,8 @@ private:
     QScopedPointer<Ocean> m_pOcean;
     QScopedPointer<TextRenderer> m_pTextRenderer;
     QScopedPointer<GLTFModelRenderer> m_pGLTFModelRenderer;
+    QScopedPointer<FireRaymarch> m_pFireRaymarch;
+    QVector<QSharedPointer<FireParticles>> m_FireContainer;
 };
 
 

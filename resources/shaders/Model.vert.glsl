@@ -1,6 +1,6 @@
 /* Author: BAIRAC MIHAI */
 
-#version 440
+#version 450
 
 // Matrices
 uniform mat4 u_ModelToClipMatrix;
